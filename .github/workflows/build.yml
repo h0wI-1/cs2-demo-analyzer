@@ -1,0 +1,72 @@
+name: build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  PYTHON_VERSION: "3.11"
+  LLAMA_CPP_TAG: "b6700"      # ggml-org/llama.cpp release
+  LLAMA_CUDA_VER: "12.4"
+  CSGOVE_TAG: "v1.0.0"        # akiver/csgo-voice-extractor release
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install Python deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller pillow
+          pip install -e . --no-deps
+
+      - name: Tests
+        run: python -m pytest -q
+
+      - name: Generate installer assets
+        run: python scripts/make_assets.py
+
+      - name: Fetch llama.cpp and csgove binaries
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/fetch_bins.ps1 -LlamaTag $env:LLAMA_CPP_TAG -CsgoveTag $env:CSGOVE_TAG -CudaVer $env:LLAMA_CUDA_VER
+
+      - name: PyInstaller
+        run: pyinstaller installer/cs2coach.spec --noconfirm --distpath dist --workpath build/pyi
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Compute version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.TrimStart('v') } else { "0.0.0" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=${{ steps.ver.outputs.version }}" installer\cs2coach.iss
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CS2Coach-Setup
+          path: installer/Output/CS2Coach-Setup-*.exe
+
+      - name: Attach to GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer/Output/CS2Coach-Setup-*.exe

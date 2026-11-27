@@ -1,0 +1,12 @@
+demoparser2
+polars
+pyarrow
+fastapi
+uvicorn
+httpx
+zstandard
+py7zr
+rarfile
+pywebview
+pynvml
+pytest

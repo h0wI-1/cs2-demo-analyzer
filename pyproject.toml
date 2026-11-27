@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cs2coach"
+version = "0.1.0"
+description = "CS2 Coach: анализ демок CS2, сильные и слабые стороны игрока, 2D-реплей"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "demoparser2",
+  "polars",
+  "pyarrow",
+  "fastapi",
+  "uvicorn",
+  "httpx",
+  "zstandard",
+  "py7zr",
+  "rarfile",
+  "pywebview",
+  "pynvml",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pillow", "pyinstaller"]
+
+[project.gui-scripts]
+cs2coach = "cs2coach.launcher:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cs2coach = ["web/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

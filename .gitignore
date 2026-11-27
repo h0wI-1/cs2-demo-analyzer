@@ -1,0 +1,6 @@
+build/
+dist/
+installer/Output/
+src/cs2coach/resources/bin/
+__pycache__/
+*.pyc

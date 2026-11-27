@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS2 Coach</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo">CS2 <b>Coach</b></div>
+  <nav>
+    <button data-tab="analyze" class="active">Анализ</button>
+    <button data-tab="report">Отчёт</button>
+    <button data-tab="compare">Сравнение</button>
+    <button data-tab="settings">Настройки</button>
+  </nav>
+</header>
+<main>
+  <section id="tab-analyze" class="tab active">
+    <div class="card">
+      <h2>Новый анализ</h2>
+      <div class="row">
+        <input id="query" type="text" placeholder="Ссылка на профиль Faceit или ник" autocomplete="off">
+        <input id="count" type="number" min="1" max="100" value="30" title="Число матчей">
+        <button id="go" class="primary">Анализировать</button>
+      </div>
+      <div id="drop" class="drop">Перетащите сюда одну или несколько демок (.dem) или архив<br><small>или нажмите для выбора файлов, до 4 ГБ</small>
+        <input id="file" type="file" multiple hidden></div>
+      <div id="msg" class="msg"></div>
+    </div>
+    <div class="card" id="picker" hidden>
+      <h2>Кто вы в этой демке?</h2>
+      <div id="pk-info" class="muted"></div>
+      <input id="pk-search" type="text" placeholder="Поиск по нику или SteamID64" autocomplete="off" style="margin:10px 0">
+      <div id="pk-list" class="players"></div>
+      <div class="row" style="margin-top:12px">
+        <button id="pk-go" class="primary" disabled>Анализировать выбранного</button>
+        <button id="pk-compare">Сравнить всех игроков</button>
+        <button id="pk-cancel">Отмена</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Задания</h2>
+      <div id="jobs" class="jobs"><div class="muted">Пока пусто</div></div>
+    </div>
+  </section>
+
+  <section id="tab-report" class="tab">
+    <div id="report-empty" class="card muted">Отчёт ещё не выбран. Завершите анализ и откройте его из списка заданий.</div>
+    <div id="report" hidden>
+      <div class="card" id="r-head"></div>
+      <div class="grid2">
+        <div class="card"><h3>Сильные стороны</h3><ul id="r-keep" class="list good"></ul></div>
+        <div class="card"><h3>Слабые стороны</h3><ul id="r-weak" class="list bad"></ul></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Качать</h3><div id="r-develop"></div></div>
+        <div class="card"><h3>Не трогать</h3><div id="r-ignore"></div></div>
+      </div>
+      <div class="card"><h3>Срезы</h3><div class="tablewrap"><table id="r-slices"></table></div>
+        <div id="r-insuff" class="muted"></div></div>
+      <div class="card" id="r-text-card" hidden><h3>Разбор тренера</h3><pre id="r-text"></pre></div>
+    </div>
+    <div id="player-card" class="card" hidden>
+      <div class="row between"><h3 id="p-title">Реплей</h3><button id="p-close">Закрыть</button></div>
+      <div id="player"></div>
+    </div>
+  </section>
+
+  <section id="tab-compare" class="tab">
+    <div id="cmp-empty" class="card muted">Загрузите демку (или несколько) на вкладке «Анализ» и нажмите «Сравнить всех игроков»,
+      либо откройте сравнение у завершённого задания.</div>
+    <div id="cmp" hidden>
+      <div class="card"><div class="row between"><h2 id="cmp-title">Сравнение игроков</h2><span id="cmp-msg" class="muted"></span></div>
+        <div class="tablewrap"><table id="cmp-table"></table></div>
+        <div class="muted" style="margin-top:8px">Зелёным отмечен лучший в колонке, красным — худший. Игроки с пометкой «мало данных» не учитываются.</div></div>
+      <div class="card"><h3>Кто в чём лучший</h3><div id="cmp-leaders" class="leaders"></div></div>
+      <div class="card"><h3>A vs B</h3>
+        <div class="row"><select id="cmp-a"></select><span class="muted">против</span><select id="cmp-b"></select></div>
+        <div class="tablewrap" style="margin-top:12px"><table id="cmp-pair"></table></div>
+        <div id="cmp-extra" class="muted" style="margin-top:8px"></div></div>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="tab">
+    <div class="card">
+      <h2>Настройки</h2>
+      <h3>Faceit</h3>
+      <label>Ключ Faceit Data API<input id="s-key" type="password" autocomplete="off" placeholder=""></label>
+      <label>Downloads token <span class="tag">пока нет — используется режим папки</span>
+        <input id="s-dl" type="password" autocomplete="off"></label>
+      <h3>Мой SteamID64</h3>
+      <label>Используется для демок из папки наблюдения и подставляется при загрузке
+        <input id="s-sid" type="text" inputmode="numeric" autocomplete="off" placeholder="7656119..."></label>
+      <button id="s-pick" type="button">Выбрать из последней демки</button> <span id="s-pick-msg" class="muted"></span>
+      <div id="s-players" class="players" style="margin:10px 0 18px"></div>
+      <h3>Папки наблюдения</h3>
+      <label>Папки, где искать новые демки (по одной в строке)<textarea id="s-dirs" rows="3"></textarea></label>
+      <label>Число матчей по умолчанию<input id="s-count" type="number" min="1" max="100"></label>
+      <label class="check"><input id="s-llm" type="checkbox"> Объяснять отчёт локальной нейросетью (LLM)</label>
+      <button id="s-save" class="primary">Сохранить</button> <span id="s-msg" class="muted"></span>
+    </div>
+    <div class="card"><h3>Железо и модель</h3><div id="hw" class="muted">Определяю…</div></div>
+  </section>
+</main>
+<script src="player.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

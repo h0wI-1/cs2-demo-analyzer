@@ -1,0 +1,19 @@
+﻿CS2 Coach — лицензионное соглашение / License
+
+Copyright (c) 2026 CS2 Coach authors.
+
+Программа распространяется "как есть" (AS IS), без каких-либо гарантий.
+Вы можете использовать её для личного анализа своих демо-записей Counter-Strike 2.
+
+Условия использования сторонних сервисов (Faceit Data API / Downloads API)
+соблюдаются пользователем самостоятельно. Приложение не обходит защиту
+Faceit и использует только официальные API.
+
+Включённые сторонние компоненты:
+  - llama.cpp (MIT) — локальный запуск языковых моделей
+  - csgo-voice-extractor by akiver (MIT) — извлечение голосового чата
+  - demoparser2 (MIT), Polars, FastAPI и др. — см. их лицензии.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
